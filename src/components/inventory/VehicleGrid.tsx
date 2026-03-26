@@ -15,14 +15,12 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogDescription,
-  DialogFooter
 } from '@/components/ui/dialog';
 
 export function VehicleGrid() {
   const { toast } = useToast();
   const { inventory, addToDeal, removeVehicle } = useStore();
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [showDriveModal, setShowDriveModal] = useState(false);
 
   const handleAddToDeal = (name: string) => {
     addToDeal();
@@ -35,32 +33,24 @@ export function VehicleGrid() {
   const handleRemove = (id: string, name: string) => {
     removeVehicle(id);
     toast({
+      variant: "destructive",
       title: "Vehicle Removed",
       description: `${name} has been purged from inventory.`,
-    });
-  };
-
-  const handleBookDrive = (name: string) => {
-    setShowDriveModal(false);
-    toast({
-      title: "Test Drive Requested",
-      description: `A concierge will contact the client for the ${name} drive shortly.`,
     });
   };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {inventory.map((v) => (
-        <div key={v.id} className="glass-card overflow-hidden group relative flex flex-col hover:shadow-[0_0_30px_rgba(99,102,241,0.2)]">
+        <div key={v.id} className="glass-card overflow-hidden group relative flex flex-col hover:shadow-[0_0_50px_rgba(99,102,241,0.2)] transition-all duration-500 hover:-translate-y-1">
           <div className="relative h-72 w-full overflow-hidden">
             <Image 
               src={v.image || "https://picsum.photos/seed/car/800/600"} 
               alt={v.name} 
               fill 
               className="object-cover transition-transform duration-1000 group-hover:scale-110"
-              data-ai-hint={v.hint || "Car Vehicle"}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] via-transparent to-transparent opacity-60" />
             
             <div className="absolute top-6 left-6">
               <Badge className={cn(
@@ -91,7 +81,7 @@ export function VehicleGrid() {
                 onClick={() => setSelectedVehicle(v)}
               >
                 <Eye className="w-4 h-4 mr-2" />
-                Showroom View
+                View Detail
               </Button>
               <Button size="icon" variant="secondary" className="rounded-2xl glass border-white/10 h-10 w-10" onClick={() => handleAddToDeal(v.name)}>
                 <Plus className="w-5 h-5" />
@@ -118,71 +108,42 @@ export function VehicleGrid() {
                 variant="ghost" 
                 size="sm" 
                 className="text-[10px] uppercase font-bold tracking-widest hover:bg-white/5 rounded-full px-4 w-full"
-                onClick={() => { setSelectedVehicle(v); setShowDriveModal(true); }}
+                onClick={() => setSelectedVehicle(v)}
               >
                 <Calendar className="w-3.5 h-3.5 mr-2 text-primary" />
-                Book Test Drive
+                Schedule Presentation
               </Button>
             </div>
           </div>
         </div>
       ))}
 
-      {/* Showroom Detail Modal */}
-      <Dialog open={!!selectedVehicle && !showDriveModal} onOpenChange={(open) => !open && setSelectedVehicle(null)}>
+      <Dialog open={!!selectedVehicle} onOpenChange={(open) => !open && setSelectedVehicle(null)}>
         <DialogContent className="glass-card border-white/10 text-white max-w-2xl">
           {selectedVehicle && (
             <>
               <DialogHeader>
                 <DialogTitle className="text-3xl font-headline font-bold text-gradient">{selectedVehicle.name}</DialogTitle>
-                <DialogDescription className="text-muted-foreground">{selectedVehicle.type} • {selectedVehicle.price}</DialogDescription>
               </DialogHeader>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-6">
-                <div className="relative h-48 rounded-2xl overflow-hidden border border-white/10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-6">
+                <div className="relative h-64 rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
                   <Image src={selectedVehicle.image || ""} alt={selectedVehicle.name} fill className="object-cover" />
                 </div>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-primary flex items-center gap-2">
-                    <Info className="w-4 h-4" />
-                    Vehicle Specs
-                  </h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {selectedVehicle.desc}
-                  </p>
-                  <div className="pt-4 flex gap-2">
-                    <Button variant="outline" className="flex-1 rounded-xl glass border-white/10">Compare</Button>
-                    <Button className="flex-1 rounded-xl bg-primary" onClick={() => handleAddToDeal(selectedVehicle.name)}>Create Deal</Button>
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Technical Specs</h4>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {selectedVehicle.desc}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-4">
+                    <Button variant="outline" className="rounded-xl glass border-white/10">Compare</Button>
+                    <Button className="rounded-xl bg-primary" onClick={() => handleAddToDeal(selectedVehicle.name)}>Create Deal</Button>
                   </div>
                 </div>
               </div>
             </>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Test Drive Modal */}
-      <Dialog open={showDriveModal} onOpenChange={setShowDriveModal}>
-        <DialogContent className="glass-card border-white/10 text-white">
-          <DialogHeader>
-            <DialogTitle className="font-headline">Schedule Test Drive</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-              <p className="text-xs text-muted-foreground mb-2">Selected Vehicle</p>
-              <p className="font-bold">{selectedVehicle?.name}</p>
-            </div>
-            <div className="grid grid-cols-1 gap-2">
-              <p className="text-xs text-muted-foreground">Select Date</p>
-              <div className="grid grid-cols-3 gap-2">
-                {['Tomorrow', 'Oct 26', 'Oct 27'].map(d => (
-                  <Button key={d} variant="outline" size="sm" className="bg-white/5 border-white/10">{d}</Button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button className="w-full bg-primary" onClick={() => handleBookDrive(selectedVehicle?.name || "")}>Confirm Schedule</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

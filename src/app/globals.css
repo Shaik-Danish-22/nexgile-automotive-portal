@@ -34,6 +34,9 @@
   }
   body {
     @apply bg-[#0A0A0F] text-foreground font-body antialiased selection:bg-primary/30;
+    background-image: 
+      radial-gradient(circle at 2% 2%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 98% 98%, rgba(34, 211, 238, 0.1) 0%, transparent 40%);
     background-attachment: fixed;
   }
 }
@@ -50,6 +53,10 @@
   box-shadow: 0 0 25px rgba(99, 102, 241, 0.4);
 }
 
+.neon-glow-accent {
+  box-shadow: 0 0 25px rgba(34, 211, 238, 0.4);
+}
+
 .text-gradient {
   @apply bg-clip-text text-transparent bg-gradient-to-r from-[#6366F1] via-[#22D3EE] to-[#C026D3];
 }
@@ -64,21 +71,6 @@
   animation: slow-pan 20s linear infinite;
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.shimmer-overlay {
-  @apply relative overflow-hidden;
-}
-
-.shimmer-overlay::after {
-  content: "";
-  @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
-  animation: shimmer 2s infinite;
-}
-
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -89,4 +81,12 @@
 
 ::-webkit-scrollbar-thumb {
   @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
 }

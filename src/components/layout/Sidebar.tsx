@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -10,7 +11,6 @@ import {
   Users, 
   Wrench, 
   TrendingUp, 
-  Settings, 
   ChevronLeft, 
   ChevronRight,
   Sparkles,
@@ -43,7 +43,7 @@ export function Sidebar() {
         <div className="p-8 flex items-center justify-between">
           {!collapsed && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg neon-glow rotate-3 group-hover:rotate-0 transition-transform">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg neon-glow rotate-3 transition-transform">
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <span className="font-headline font-bold text-2xl tracking-tight text-white">NexGile</span>
@@ -76,28 +76,23 @@ export function Sidebar() {
         </nav>
 
         <div className="p-6 border-t border-white/5 bg-black/20">
-          <div className="flex items-center justify-between text-muted-foreground mb-6">
-            {!collapsed && <span className="text-[10px] font-bold uppercase tracking-widest">Command</span>}
-            <Command className="w-4 h-4" />
-          </div>
-          
           <Button 
             variant="ghost" 
             size="icon" 
             onClick={() => setCollapsed(!collapsed)}
-            className="w-full hover:bg-white/5 rounded-2xl h-12"
+            className="w-full hover:bg-white/5 rounded-2xl h-12 mb-4"
           >
             {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </Button>
 
           {!collapsed && (
-            <div className="mt-8 p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-white/5 relative overflow-hidden group">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-white/5 relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/20 blur-3xl -translate-y-12 translate-x-12 group-hover:translate-x-0 transition-transform duration-700" />
               <div className="flex items-center gap-2 mb-2 relative z-10">
                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 <span className="text-[9px] uppercase font-bold text-white tracking-widest">Enterprise AI</span>
               </div>
-              <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10">NexGile AutoPilot v3.0 Core active and predicting high demand for EVs.</p>
+              <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10">NexGile AutoPilot v3.0 Core active.</p>
             </div>
           )}
         </div>
