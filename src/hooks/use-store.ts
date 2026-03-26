@@ -93,7 +93,7 @@ interface AppState {
   removeVehicle: (id: string) => void;
   
   // Sales & Lead Actions
-  addLead: (lead: Omit<Lead, 'id'>) => void;
+  addLead: (lead: Omit<Lead, 'id' | 'time'>) => void;
   removeLead: (id: string) => void;
   updateLeadStatus: (id: string, status: Lead['status']) => void;
   
@@ -177,7 +177,7 @@ export const useStore = create<AppState>((set) => ({
     { id: 'C2', name: 'Sarah Chen', email: 's.chen@example.com', phone: '555-0124', history: 'Service frequent', loyalty: 'Gold' },
   ],
   appointments: [
-    { id: 'A1', time: '10:00 AM', customer: 'David Smith', service: 'Oil Change', status: 'In Progress', vehicle: 'Tesla Model 3', diagnostic: "Battery efficiency 94%, brake pad wear 20%." },
+    { id: 'A1', time: '10:00 AM', customer: 'David Smith', service: 'Oil Change', status: 'In Progress', vehicle: 'Tesla Model 3', diagnostic: "P0300 - Random Misfire Detected, Battery efficiency 94%, brake pad wear 20%." },
     { id: 'A2', time: '12:30 PM', customer: 'Mary Jane', service: 'Engine Check', status: 'Pending', vehicle: 'BMW X5', diagnostic: "Check engine light illuminated. O2 sensor voltage low." },
   ],
   parts: [
