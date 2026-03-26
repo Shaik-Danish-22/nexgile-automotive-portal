@@ -2,7 +2,6 @@
 "use client";
 
 import { create } from 'zustand';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export type Vehicle = {
   id: string;
@@ -54,12 +53,22 @@ export type Part = {
   status: 'In Stock' | 'Low Stock' | 'Out of Stock';
 };
 
+export type Deal = {
+  id: string;
+  customerName: string;
+  vehicleName: string;
+  value: number;
+  date: string;
+  status: 'Draft' | 'Sent' | 'Completed';
+};
+
 interface AppState {
   inventory: Vehicle[];
   leads: Lead[];
   customers: Customer[];
   appointments: Appointment[];
   parts: Part[];
+  deals: Deal[];
   activeDealsCount: number;
   
   // Inventory Actions
@@ -67,10 +76,14 @@ interface AppState {
   updateVehicleStatus: (id: string, status: Vehicle['status']) => void;
   removeVehicle: (id: string) => void;
   
-  // Sales Actions
+  // Sales & Lead Actions
   addLead: (lead: Omit<Lead, 'id'>) => void;
   removeLead: (id: string) => void;
-  addToDeal: () => void;
+  updateLeadStatus: (id: string, status: Lead['status']) => void;
+  
+  // Deal Actions
+  createDeal: (deal: Omit<Deal, 'id' | 'date' | 'status'>) => void;
+  removeDeal: (id: string) => void;
   
   // Customer Actions
   addCustomer: (customer: Omit<Customer, 'id'>) => void;
@@ -142,7 +155,8 @@ export const useStore = create<AppState>((set) => ({
     { id: 'P2', name: 'Oil Filters', stock: 12, price: '$15.00', status: 'Low Stock' },
     { id: 'P3', name: 'Headlight Bulb', stock: 0, price: '$45.00', status: 'Out of Stock' },
   ],
-  activeDealsCount: 12,
+  deals: [],
+  activeDealsCount: 0,
 
   addVehicle: (vehicle) => set((state) => ({ 
     inventory: [...state.inventory, { ...vehicle, id: `v-${Date.now()}` }] 
@@ -157,11 +171,25 @@ export const useStore = create<AppState>((set) => ({
   })),
 
   addLead: (lead) => set((state) => ({
-    leads: [...state.leads, { ...lead, id: `l-${Date.now()}` }]
+    leads: [...state.leads, { ...lead, id: `l-${Date.now()}`, time: 'Just now' }]
   })),
 
   removeLead: (id) => set((state) => ({
     leads: state.leads.filter(l => l.id !== id)
+  })),
+
+  updateLeadStatus: (id, status) => set((state) => ({
+    leads: state.leads.map(l => l.id === id ? { ...l, status } : l)
+  })),
+
+  createDeal: (deal) => set((state) => ({
+    deals: [...state.deals, { ...deal, id: `d-${Date.now()}`, date: new Date().toLocaleDateString(), status: 'Draft' }],
+    activeDealsCount: state.activeDealsCount + 1
+  })),
+
+  removeDeal: (id) => set((state) => ({
+    deals: state.deals.filter(d => d.id !== id),
+    activeDealsCount: Math.max(0, state.activeDealsCount - 1)
   })),
 
   addCustomer: (customer) => set((state) => ({
@@ -171,8 +199,6 @@ export const useStore = create<AppState>((set) => ({
   removeCustomer: (id) => set((state) => ({
     customers: state.customers.filter(c => c.id !== id)
   })),
-
-  addToDeal: () => set((state) => ({ activeDealsCount: state.activeDealsCount + 1 })),
 
   addAppointment: (appt) => set((state) => ({
     appointments: [...state.appointments, { ...appt, id: `a-${Date.now()}` }]

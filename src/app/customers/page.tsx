@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import DashboardLayout from '@/app/dashboard/layout';
-import { useStore, Customer } from '@/hooks/use-store';
+import { useStore } from '@/hooks/use-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -26,11 +26,13 @@ import {
 import { Label } from '@/components/ui/label';
 import { Search, UserPlus, Mail, Phone, ExternalLink, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function CustomersPage() {
   const { customers, addCustomer, removeCustomer } = useStore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
+  const [open, setOpen] = useState(false);
   const [newCustomer, setNewCustomer] = useState({
     name: '',
     email: '',
@@ -45,13 +47,17 @@ export default function CustomersPage() {
   );
 
   const handleAdd = () => {
-    if (!newCustomer.name || !newCustomer.email) return;
+    if (!newCustomer.name || !newCustomer.email) {
+      toast({ variant: "destructive", title: "Missing Fields", description: "Name and Email are required." });
+      return;
+    }
     addCustomer(newCustomer);
     toast({
       title: "Customer Registered",
       description: `${newCustomer.name} has been added to NexGile CRM.`,
     });
     setNewCustomer({ name: '', email: '', phone: '', history: '', loyalty: 'Gold' });
+    setOpen(false);
   };
 
   const handleRemove = (id: string, name: string) => {
@@ -66,13 +72,13 @@ export default function CustomersPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-headline font-bold text-gradient">Customer Relations</h1>
             <p className="text-muted-foreground">Manage your dealership&apos;s active client portfolio.</p>
           </div>
           
-          <Dialog>
+          <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button className="rounded-xl bg-primary shadow-lg neon-glow">
                 <UserPlus className="w-4 h-4 mr-2" />
@@ -154,53 +160,59 @@ export default function CustomersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCustomers.map((customer) => (
-                <TableRow key={customer.id} className="hover:bg-white/5 transition-colors group">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center font-bold text-xs">
-                        {customer.name[0]}
-                      </div>
-                      <span className="font-bold">{customer.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Mail className="w-3 h-3" />
-                        {customer.email}
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Phone className="w-3 h-3" />
-                        {customer.phone}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={cn(
-                      "text-[10px]",
-                      customer.loyalty === 'Platinum' ? "bg-purple-500/10 text-purple-400" :
-                      customer.loyalty === 'Gold' ? "bg-yellow-500/10 text-yellow-400" :
-                      "bg-white/10 text-muted-foreground"
-                    )}>
-                      {customer.loyalty}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground italic">
-                    {customer.history}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-primary">
-                        <ExternalLink className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:bg-red-500/10" onClick={() => handleRemove(customer.id, customer.name)}>
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+              {filteredCustomers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">No customers found.</TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filteredCustomers.map((customer) => (
+                  <TableRow key={customer.id} className="hover:bg-white/5 transition-colors group">
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center font-bold text-xs border border-white/5">
+                          {customer.name[0]}
+                        </div>
+                        <span className="font-bold">{customer.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Mail className="w-3 h-3" />
+                          {customer.email}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Phone className="w-3 h-3" />
+                          {customer.phone}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={cn(
+                        "text-[10px]",
+                        customer.loyalty === 'Platinum' ? "bg-purple-500/10 text-purple-400 border-purple-500/20" :
+                        customer.loyalty === 'Gold' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
+                        "bg-white/10 text-muted-foreground border-white/10"
+                      )}>
+                        {customer.loyalty}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground italic max-w-[200px] truncate">
+                      {customer.history}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-primary" onClick={() => toast({ title: "Opening Profile", description: `Viewing details for ${customer.name}` })}>
+                          <ExternalLink className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:bg-red-500/10" onClick={() => handleRemove(customer.id, customer.name)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </div>
