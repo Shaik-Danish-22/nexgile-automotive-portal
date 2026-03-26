@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -16,9 +15,18 @@ import {
   TableCell 
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Calculator, Send, CheckCircle, UserPlus, FileText, ChevronRight } from 'lucide-react';
+import { Calculator, Send, CheckCircle, UserPlus, FileText, ChevronRight, Loader2 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 const leads = [
   { id: 'L1', name: 'James Thompson', interest: 'Tesla Model 3', source: 'Web Referral', status: 'Hot' },
@@ -33,6 +41,7 @@ export default function SalesPage() {
   const [downPayment, setDownPayment] = useState(5000);
   const [term, setTerm] = useState(60);
   const [apr, setApr] = useState(4.5);
+  const [generatingQuote, setGeneratingQuote] = useState(false);
 
   const monthlyPayment = React.useMemo(() => {
     const p = price - downPayment;
@@ -49,6 +58,17 @@ export default function SalesPage() {
     });
   };
 
+  const handleGenerateQuote = () => {
+    setGeneratingQuote(true);
+    setTimeout(() => {
+      setGeneratingQuote(false);
+      toast({
+        title: "Quote Generated",
+        description: "PDF has been sent to the client email and uploaded to CRM.",
+      });
+    }, 2000);
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -57,10 +77,33 @@ export default function SalesPage() {
             <h1 className="text-3xl font-headline font-bold text-gradient">Sales & Leads</h1>
             <p className="text-muted-foreground">Lead management and deal desk interactive tools.</p>
           </div>
-          <Button className="rounded-xl bg-primary shadow-lg neon-glow">
-            <UserPlus className="w-4 h-4 mr-2" />
-            New Lead
-          </Button>
+          
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="rounded-xl bg-primary shadow-lg neon-glow">
+                <UserPlus className="w-4 h-4 mr-2" />
+                New Lead
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="glass-card border-white/10 text-white">
+              <DialogHeader>
+                <DialogTitle className="font-headline">Add Prospect</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label>Full Name</Label>
+                  <Input placeholder="John Smith" className="bg-white/5 border-white/10" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Interested In</Label>
+                  <Input placeholder="Vehicle Model" className="bg-white/5 border-white/10" />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button className="w-full bg-primary" onClick={() => handleAction('Lead Creation')}>Create Lead</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -199,8 +242,12 @@ export default function SalesPage() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 pt-4">
-                  <Button className="rounded-xl bg-primary hover:bg-primary/90" onClick={() => handleAction('Quote Generation')}>
-                    <FileText className="w-4 h-4 mr-2" />
+                  <Button 
+                    className="rounded-xl bg-primary hover:bg-primary/90" 
+                    disabled={generatingQuote}
+                    onClick={handleGenerateQuote}
+                  >
+                    {generatingQuote ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
                     Generate Quote
                   </Button>
                   <Button variant="outline" className="rounded-xl glass border-white/10" onClick={() => handleAction('Lease vs Buy Comparison')}>

@@ -1,13 +1,42 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import DashboardLayout from '@/app/dashboard/layout';
 import { VehicleGrid } from '@/components/inventory/VehicleGrid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Filter, Plus, LayoutGrid, List } from 'lucide-react';
+import { Search, Filter, Plus, LayoutGrid, List, X } from 'lucide-react';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter
+} from '@/components/ui/dialog';
+import { 
+  Sheet, 
+  SheetContent, 
+  SheetHeader, 
+  SheetTitle, 
+  SheetTrigger,
+  SheetDescription
+} from '@/components/ui/sheet';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 export default function InventoryPage() {
+  const { toast } = useToast();
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const handleAddVehicle = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast({
+      title: "Vehicle Added",
+      description: "New inventory item has been successfully indexed.",
+    });
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -17,14 +46,76 @@ export default function InventoryPage() {
             <p className="text-muted-foreground">Manage and track your dealership's stock in real-time.</p>
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
-            <Button variant="outline" className="glass border-white/10 rounded-xl">
-              <Filter className="w-4 h-4 mr-2" />
-              Filters
-            </Button>
-            <Button className="rounded-xl bg-primary hover:bg-primary/90 shadow-lg neon-glow">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Vehicle
-            </Button>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="glass border-white/10 rounded-xl">
+                  <Filter className="w-4 h-4 mr-2" />
+                  Filters
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="glass-card border-white/10 text-white">
+                <SheetHeader>
+                  <SheetTitle className="text-white font-headline">Inventory Filters</SheetTitle>
+                  <SheetDescription className="text-muted-foreground">Narrow down your search results.</SheetDescription>
+                </SheetHeader>
+                <div className="space-y-6 py-6">
+                  <div className="space-y-2">
+                    <Label>Condition</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button variant="outline" size="sm" className="rounded-lg bg-white/5 border-white/10">New</Button>
+                      <Button variant="outline" size="sm" className="rounded-lg bg-white/5 border-white/10">Pre-Owned</Button>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Powertrain</Label>
+                    <div className="space-y-2">
+                      {['Electric', 'Hybrid', 'ICE'].map(type => (
+                        <div key={type} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5 hover:border-primary/50 cursor-pointer transition-all">
+                          <span className="text-sm">{type}</span>
+                          <div className="w-2 h-2 rounded-full bg-primary/20" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="absolute bottom-6 left-6 right-6">
+                  <Button className="w-full bg-primary rounded-xl">Apply Filters</Button>
+                </div>
+              </SheetContent>
+            </Sheet>
+
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="rounded-xl bg-primary hover:bg-primary/90 shadow-lg neon-glow">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Vehicle
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="glass-card border-white/10 text-white">
+                <DialogHeader>
+                  <DialogTitle className="text-white font-headline">Register New Vehicle</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleAddVehicle} className="space-y-4 py-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="make">Make</Label>
+                      <Input id="make" placeholder="Tesla" className="bg-white/5 border-white/10" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="model">Model</Label>
+                      <Input id="model" placeholder="Model 3" className="bg-white/5 border-white/10" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="vin">VIN Number</Label>
+                    <Input id="vin" placeholder="17-digit code" className="bg-white/5 border-white/10" />
+                  </div>
+                  <DialogFooter className="pt-4">
+                    <Button type="submit" className="w-full bg-primary">Create Entry</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
@@ -37,10 +128,20 @@ export default function InventoryPage() {
             />
           </div>
           <div className="flex items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/10">
-            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg bg-primary/20 text-primary border border-primary/20">
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'grid' ? "bg-primary/20 text-primary border border-primary/20" : "text-muted-foreground")}
+              onClick={() => setViewMode('grid')}
+            >
               <LayoutGrid className="w-4 h-4" />
             </Button>
-            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-white/10">
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'list' ? "bg-primary/20 text-primary border border-primary/20" : "text-muted-foreground")}
+              onClick={() => setViewMode('list')}
+            >
               <List className="w-4 h-4" />
             </Button>
           </div>
@@ -51,3 +152,5 @@ export default function InventoryPage() {
     </DashboardLayout>
   );
 }
+
+import { cn } from '@/lib/utils';
