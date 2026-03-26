@@ -1,8 +1,8 @@
-
 "use client";
 
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { ParticleTextEffect } from "./particle-text";
 
 function FloatingPaths({ position }: { position: number }) {
     const paths = Array.from({ length: 36 }, (_, i) => ({
@@ -52,20 +52,16 @@ function FloatingPaths({ position }: { position: number }) {
 }
 
 export function BackgroundPaths({
-    title = "NexGile AutoPilot",
-    subtitle = "Revolutionizing Automotive Retail",
+    subtitle = "The Future of Automotive Retail Operations. Intelligent, immersive, and data-driven.",
     ctaText = "Enter Platform",
     onCtaClick,
 }: {
-    title?: string;
     subtitle?: string;
     ctaText?: string;
     onCtaClick?: () => void;
 }) {
-    const words = title.split(" ");
-
     return (
-        <div className="relative min-h-[80vh] w-full flex items-center justify-center overflow-hidden bg-transparent">
+        <div className="relative min-h-[90vh] w-full flex items-center justify-center overflow-hidden bg-transparent">
             <div className="absolute inset-0">
                 <FloatingPaths position={1} />
                 <FloatingPaths position={-1} />
@@ -75,40 +71,21 @@ export function BackgroundPaths({
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 2 }}
+                    transition={{ duration: 1 }}
                     className="max-w-4xl mx-auto"
                 >
-                    <h1 className="text-5xl sm:text-7xl md:text-8xl font-black mb-6 tracking-tighter uppercase font-headline">
-                        {words.map((word, wordIndex) => (
-                            <span
-                                key={wordIndex}
-                                className="inline-block mr-4 last:mr-0"
-                            >
-                                {word.split("").map((letter, letterIndex) => (
-                                    <motion.span
-                                        key={`${wordIndex}-${letterIndex}`}
-                                        initial={{ y: 100, opacity: 0 }}
-                                        animate={{ y: 0, opacity: 1 }}
-                                        transition={{
-                                            delay:
-                                                wordIndex * 0.1 +
-                                                letterIndex * 0.03,
-                                            type: "spring",
-                                            stiffness: 150,
-                                            damping: 25,
-                                        }}
-                                        className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent"
-                                    >
-                                        {letter}
-                                    </motion.span>
-                                ))}
-                            </span>
-                        ))}
-                    </h1>
+                    <div className="mb-4">
+                      <ParticleTextEffect />
+                    </div>
 
-                    <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
+                    <motion.p 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.5 }}
+                        className="text-lg md:text-xl text-muted-foreground mb-12 max-w-2xl mx-auto backdrop-blur-sm px-4"
+                    >
                         {subtitle}
-                    </p>
+                    </motion.p>
 
                     <div
                         className="inline-block group relative bg-gradient-to-b from-primary/20 to-accent/20 p-px rounded-2xl backdrop-blur-lg overflow-hidden shadow-2xl hover:shadow-primary/20 transition-all duration-300"
@@ -116,9 +93,9 @@ export function BackgroundPaths({
                         <Button
                             variant="ghost"
                             onClick={onCtaClick}
-                            className="rounded-[1.15rem] px-10 py-8 text-xl font-bold backdrop-blur-md bg-primary hover:bg-primary/90 text-white transition-all duration-300 group-hover:-translate-y-0.5 border border-white/10"
+                            className="rounded-[1.15rem] px-12 py-8 text-xl font-bold backdrop-blur-md bg-primary hover:bg-primary/90 text-white transition-all duration-300 group-hover:-translate-y-0.5 border border-white/10"
                         >
-                            <span className="opacity-90 group-hover:opacity-100 transition-opacity">
+                            <span className="opacity-90 group-hover:opacity-100 transition-opacity uppercase tracking-widest">
                                 {ctaText}
                             </span>
                             <span

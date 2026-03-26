@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -19,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-function Sidebar() {
+export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const { role } = useStore();
@@ -103,5 +102,3 @@ function Sidebar() {
     </aside>
   );
 }
-
-export { Sidebar };
