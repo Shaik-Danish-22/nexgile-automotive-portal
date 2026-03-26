@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useStore } from '@/hooks/use-store';
 import { 
   LayoutDashboard, 
   Car, 
@@ -15,22 +16,24 @@ import {
   ChevronRight,
   Sparkles,
   Zap,
-  Command
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const navItems = [
-  { name: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
-  { name: 'Inventory', icon: Car, href: '/inventory' },
-  { name: 'Sales & Leads', icon: Zap, href: '/sales' },
-  { name: 'Service Center', icon: Wrench, href: '/service' },
-  { name: 'Customers', icon: Users, href: '/customers' },
-  { name: 'Analytics', icon: TrendingUp, href: '/analytics' },
-];
-
-export function Sidebar() {
+const Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
+  const { role } = useStore();
+
+  const navItems = [
+    { name: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['Admin', 'Sales Manager', 'Service Manager'] },
+    { name: 'Inventory', icon: Car, href: '/inventory', roles: ['Admin', 'Sales Manager'] },
+    { name: 'Sales & Leads', icon: Zap, href: '/sales', roles: ['Admin', 'Sales Manager'] },
+    { name: 'Service Center', icon: Wrench, href: '/service', roles: ['Admin', 'Service Manager'] },
+    { name: 'Customers', icon: Users, href: '/customers', roles: ['Admin', 'Sales Manager'] },
+    { name: 'Analytics', icon: TrendingUp, href: '/analytics', roles: ['Admin', 'Sales Manager', 'Service Manager'] },
+  ];
+
+  const filteredItems = navItems.filter(item => item.roles.includes(role));
 
   return (
     <aside 
@@ -57,7 +60,7 @@ export function Sidebar() {
         </div>
 
         <nav className="flex-1 px-4 space-y-2 mt-8">
-          {navItems.map((item) => (
+          {filteredItems.map((item) => (
             <Link key={item.name} href={item.href}>
               <div className={cn(
                 "flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 group relative",
@@ -90,9 +93,9 @@ export function Sidebar() {
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/20 blur-3xl -translate-y-12 translate-x-12 group-hover:translate-x-0 transition-transform duration-700" />
               <div className="flex items-center gap-2 mb-2 relative z-10">
                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-[9px] uppercase font-bold text-white tracking-widest">Enterprise AI</span>
+                <span className="text-[9px] uppercase font-bold text-white tracking-widest">Workspace: {role}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10">NexGile AutoPilot v3.0 Core active.</p>
+              <p className="text-[10px] text-muted-foreground leading-relaxed relative z-10">NexGile AutoPilot active.</p>
             </div>
           )}
         </div>
@@ -100,3 +103,5 @@ export function Sidebar() {
     </aside>
   );
 }
+
+export { Sidebar };

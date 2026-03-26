@@ -3,6 +3,8 @@
 
 import { create } from 'zustand';
 
+export type UserRole = 'Admin' | 'Sales Manager' | 'Service Manager';
+
 export type Vehicle = {
   id: string;
   name: string;
@@ -62,14 +64,28 @@ export type Deal = {
   status: 'Draft' | 'Sent' | 'Completed';
 };
 
+export type ActivityEntry = {
+  id: string;
+  type: 'deal' | 'quote' | 'lead' | 'service';
+  title: string;
+  description: string;
+  timestamp: string;
+};
+
 interface AppState {
+  role: UserRole;
   inventory: Vehicle[];
   leads: Lead[];
   customers: Customer[];
   appointments: Appointment[];
   parts: Part[];
   deals: Deal[];
+  activityLog: ActivityEntry[];
   activeDealsCount: number;
+  
+  // App Actions
+  setRole: (role: UserRole) => void;
+  addActivity: (entry: Omit<ActivityEntry, 'id' | 'timestamp'>) => void;
   
   // Inventory Actions
   addVehicle: (vehicle: Omit<Vehicle, 'id'>) => void;
@@ -97,6 +113,7 @@ interface AppState {
 }
 
 export const useStore = create<AppState>((set) => ({
+  role: 'Admin',
   inventory: [
     {
       id: 'v1',
@@ -136,6 +153,19 @@ export const useStore = create<AppState>((set) => ({
       rating: 5.0,
       insights: "Exclusive Stock",
       desc: "Shark Blue GT3 configuration with carbon fiber interior and manual transmission."
+    },
+    {
+      id: 'v4',
+      name: 'Mercedes S-Class',
+      price: '$110,000',
+      numericPrice: 110000,
+      status: 'Available',
+      type: 'Luxury Sedan',
+      image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=800&h=600",
+      hint: 'Mercedes',
+      rating: 4.9,
+      insights: "Premium Client Target",
+      desc: "The pinnacle of automotive luxury with advanced air suspension and executive rear seating."
     }
   ],
   leads: [
@@ -156,11 +186,27 @@ export const useStore = create<AppState>((set) => ({
     { id: 'P3', name: 'Headlight Bulb', stock: 0, price: '$45.00', status: 'Out of Stock' },
   ],
   deals: [],
+  activityLog: [
+    { id: 'act1', type: 'lead', title: 'New Lead: James Thompson', description: 'Interested in Tesla Model 3', timestamp: '2m ago' },
+    { id: 'act2', type: 'service', title: 'Service Check-in', description: 'David Smith arriving for Oil Change', timestamp: '1h ago' },
+  ],
   activeDealsCount: 0,
 
-  addVehicle: (vehicle) => set((state) => ({ 
-    inventory: [...state.inventory, { ...vehicle, id: `v-${Date.now()}` }] 
+  setRole: (role) => set({ role }),
+
+  addActivity: (entry) => set((state) => ({
+    activityLog: [{ ...entry, id: `act-${Date.now()}`, timestamp: 'Just now' }, ...state.activityLog].slice(0, 50)
   })),
+
+  addVehicle: (vehicle) => set((state) => {
+    const newVehicle = { ...vehicle, id: `v-${Date.now()}` };
+    state.addActivity({
+      type: 'deal',
+      title: 'Inventory Updated',
+      description: `New vehicle added: ${newVehicle.name}`
+    });
+    return { inventory: [...state.inventory, newVehicle] };
+  }),
   
   updateVehicleStatus: (id, status) => set((state) => ({
     inventory: state.inventory.map(v => v.id === id ? { ...v, status } : v)
@@ -170,22 +216,46 @@ export const useStore = create<AppState>((set) => ({
     inventory: state.inventory.filter(v => v.id !== id)
   })),
 
-  addLead: (lead) => set((state) => ({
-    leads: [...state.leads, { ...lead, id: `l-${Date.now()}`, time: 'Just now' }]
-  })),
+  addLead: (lead) => set((state) => {
+    const newLead = { ...lead, id: `l-${Date.now()}`, time: 'Just now' };
+    state.addActivity({
+      type: 'lead',
+      title: 'Lead Captured',
+      description: `${newLead.name} expressed interest in ${newLead.interest}`
+    });
+    return { leads: [...state.leads, newLead] };
+  }),
 
   removeLead: (id) => set((state) => ({
     leads: state.leads.filter(l => l.id !== id)
   })),
 
-  updateLeadStatus: (id, status) => set((state) => ({
-    leads: state.leads.map(l => l.id === id ? { ...l, status } : l)
-  })),
+  updateLeadStatus: (id, status) => set((state) => {
+    const lead = state.leads.find(l => l.id === id);
+    if (lead) {
+      state.addActivity({
+        type: 'lead',
+        title: 'Lead Status Updated',
+        description: `${lead.name} moved to ${status}`
+      });
+    }
+    return {
+      leads: state.leads.map(l => l.id === id ? { ...l, status } : l)
+    };
+  }),
 
-  createDeal: (deal) => set((state) => ({
-    deals: [...state.deals, { ...deal, id: `d-${Date.now()}`, date: new Date().toLocaleDateString(), status: 'Draft' }],
-    activeDealsCount: state.activeDealsCount + 1
-  })),
+  createDeal: (deal) => set((state) => {
+    const newDeal = { ...deal, id: `d-${Date.now()}`, date: new Date().toLocaleDateString(), status: 'Draft' };
+    state.addActivity({
+      type: 'deal',
+      title: 'Deal Desk Initialized',
+      description: `New deal workspace for ${deal.customerName} - ${deal.vehicleName}`
+    });
+    return {
+      deals: [...state.deals, newDeal],
+      activeDealsCount: state.activeDealsCount + 1
+    };
+  }),
 
   removeDeal: (id) => set((state) => ({
     deals: state.deals.filter(d => d.id !== id),
@@ -200,9 +270,15 @@ export const useStore = create<AppState>((set) => ({
     customers: state.customers.filter(c => c.id !== id)
   })),
 
-  addAppointment: (appt) => set((state) => ({
-    appointments: [...state.appointments, { ...appt, id: `a-${Date.now()}` }]
-  })),
+  addAppointment: (appt) => set((state) => {
+    const newAppt = { ...appt, id: `a-${Date.now()}` };
+    state.addActivity({
+      type: 'service',
+      title: 'Service Booked',
+      description: `${newAppt.customer} scheduled ${newAppt.service}`
+    });
+    return { appointments: [...state.appointments, newAppt] };
+  }),
 
   updateAppointmentStatus: (id, status) => set((state) => ({
     appointments: state.appointments.map(a => a.id === id ? { ...a, status } : a)

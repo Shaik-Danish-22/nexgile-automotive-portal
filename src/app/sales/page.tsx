@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -15,6 +16,7 @@ import {
   TableCell 
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import { useStore } from '@/hooks/use-store';
 import { Calculator, Send, CheckCircle, UserPlus, FileText, ChevronRight, Loader2 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
@@ -28,15 +30,9 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
-const leads = [
-  { id: 'L1', name: 'James Thompson', interest: 'Tesla Model 3', source: 'Web Referral', status: 'Hot' },
-  { id: 'L2', name: 'Elena Rodriguez', interest: 'BMW X5', source: 'Walk-in', status: 'Negotiating' },
-  { id: 'L3', name: 'Robert Chen', interest: 'Porsche 911', source: 'Instagram Ad', status: 'Warm' },
-  { id: 'L4', name: 'Lisa Smith', interest: 'Ford F-150', source: 'Facebook', status: 'Cold' },
-];
-
 export default function SalesPage() {
   const { toast } = useToast();
+  const { addActivity, leads } = useStore();
   const [price, setPrice] = useState(45000);
   const [downPayment, setDownPayment] = useState(5000);
   const [term, setTerm] = useState(60);
@@ -51,10 +47,15 @@ export default function SalesPage() {
     return ((p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)).toFixed(2);
   }, [price, downPayment, term, apr]);
 
-  const handleAction = (type: string) => {
+  const handleAction = (type: string, details: string) => {
+    addActivity({
+      type: 'quote',
+      title: type,
+      description: details
+    });
     toast({
       title: `${type} Successful`,
-      description: `Action has been logged and the client has been notified.`,
+      description: details,
     });
   };
 
@@ -62,11 +63,8 @@ export default function SalesPage() {
     setGeneratingQuote(true);
     setTimeout(() => {
       setGeneratingQuote(false);
-      toast({
-        title: "Quote Generated",
-        description: "PDF has been sent to the client email and uploaded to CRM.",
-      });
-    }, 2000);
+      handleAction('Quote Generated', `Financing proposal created for target value $${price.toLocaleString()}`);
+    }, 1500);
   };
 
   return (
@@ -74,33 +72,33 @@ export default function SalesPage() {
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-headline font-bold text-gradient">Sales & Leads</h1>
-            <p className="text-muted-foreground">Lead management and deal desk interactive tools.</p>
+            <h1 className="text-3xl font-headline font-bold text-gradient">Deal Desk</h1>
+            <p className="text-muted-foreground">Manage leads and build precise financial configurations.</p>
           </div>
           
           <Dialog>
             <DialogTrigger asChild>
               <Button className="rounded-xl bg-primary shadow-lg neon-glow">
                 <UserPlus className="w-4 h-4 mr-2" />
-                New Lead
+                Capture Prospect
               </Button>
             </DialogTrigger>
             <DialogContent className="glass-card border-white/10 text-white">
               <DialogHeader>
-                <DialogTitle className="font-headline">Add Prospect</DialogTitle>
+                <DialogTitle className="font-headline">Add New Prospect</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
                   <Label>Full Name</Label>
-                  <Input placeholder="John Smith" className="bg-white/5 border-white/10" />
+                  <Input placeholder="Prospect Name" className="bg-white/5 border-white/10" />
                 </div>
                 <div className="space-y-2">
                   <Label>Interested In</Label>
-                  <Input placeholder="Vehicle Model" className="bg-white/5 border-white/10" />
+                  <Input placeholder="Model Preference" className="bg-white/5 border-white/10" />
                 </div>
               </div>
               <DialogFooter>
-                <Button className="w-full bg-primary" onClick={() => handleAction('Lead Creation')}>Create Lead</Button>
+                <Button className="w-full bg-primary" onClick={() => handleAction('Lead Creation', 'New prospect added to sales pipeline')}>Create Lead</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -109,7 +107,7 @@ export default function SalesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             <div className="glass-card rounded-2xl p-6">
-              <h2 className="text-xl font-headline font-bold mb-6">Active Leads</h2>
+              <h2 className="text-xl font-headline font-bold mb-6">Active Pipeline</h2>
               <div className="rounded-xl border border-white/10 overflow-hidden">
                 <Table>
                   <TableHeader className="bg-white/5">
@@ -138,7 +136,7 @@ export default function SalesPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" className="group-hover:text-primary" onClick={() => handleAction('Contact')}>
+                          <Button variant="ghost" size="icon" className="group-hover:text-primary" onClick={() => handleAction('Prospect Contacted', `Logged call/email with ${lead.name}`)}>
                             <Send className="w-4 h-4" />
                           </Button>
                         </TableCell>
@@ -151,20 +149,15 @@ export default function SalesPage() {
 
             <div className="glass-card rounded-2xl p-6">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-headline font-bold">Deal Desk Analytics</h2>
-                <Tabs defaultValue="conversion">
-                  <TabsList className="bg-white/5">
-                    <TabsTrigger value="conversion">Conversion</TabsTrigger>
-                    <TabsTrigger value="cycle">Cycle Time</TabsTrigger>
-                  </TabsList>
-                </Tabs>
+                <h2 className="text-xl font-headline font-bold">Conversion Cycle</h2>
+                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">Certified Metrics</Badge>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: 'Conversion Rate', value: '18.4%', trend: '+2.1%' },
                   { label: 'Avg Deal Size', value: '$34.2k', trend: '+1.5k' },
                   { label: 'Close Ratio', value: '24%', trend: '+4%' },
-                  { label: 'Lost Leads', value: '12', trend: '-2' },
+                  { label: 'Retention', value: '88%', trend: '+2%' },
                 ].map((stat, i) => (
                   <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5">
                     <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">{stat.label}</p>
@@ -182,13 +175,13 @@ export default function SalesPage() {
                 <div className="p-2 rounded-lg bg-primary/20">
                   <Calculator className="w-5 h-5 text-primary" />
                 </div>
-                <h2 className="text-xl font-headline font-bold">Deal Calculator</h2>
+                <h2 className="text-xl font-headline font-bold">Deal Architect</h2>
               </div>
               
               <div className="space-y-6">
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-bold">
-                    <span>Vehicle Price</span>
+                    <span>Target Price</span>
                     <span>${price.toLocaleString()}</span>
                   </div>
                   <Slider 
@@ -203,7 +196,7 @@ export default function SalesPage() {
 
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-bold">
-                    <span>Down Payment</span>
+                    <span>Capital Injection</span>
                     <span>${downPayment.toLocaleString()}</span>
                   </div>
                   <Slider 
@@ -217,7 +210,7 @@ export default function SalesPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-muted-foreground">Term (Months)</label>
+                    <label className="text-[10px] uppercase font-bold text-muted-foreground">Term (Mo)</label>
                     <Input 
                       type="number" 
                       value={term} 
@@ -236,42 +229,24 @@ export default function SalesPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-white/10">
-                  <p className="text-xs text-muted-foreground text-center mb-2">Estimated Monthly Payment</p>
-                  <p className="text-4xl font-headline font-bold text-center text-gradient">${monthlyPayment}</p>
+                <div className="pt-4 mt-4 border-t border-white/10 text-center">
+                  <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-2">Service Payment Estimate</p>
+                  <p className="text-4xl font-headline font-bold text-gradient">${monthlyPayment}</p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 pt-4">
                   <Button 
-                    className="rounded-xl bg-primary hover:bg-primary/90" 
+                    className="rounded-xl bg-primary hover:bg-primary/90 py-6" 
                     disabled={generatingQuote}
                     onClick={handleGenerateQuote}
                   >
                     {generatingQuote ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
-                    Generate Quote
+                    Build Quote
                   </Button>
-                  <Button variant="outline" className="rounded-xl glass border-white/10" onClick={() => handleAction('Lease vs Buy Comparison')}>
-                    Lease vs Buy
+                  <Button variant="outline" className="rounded-xl glass border-white/10" onClick={() => handleAction('Comparative Analysis', 'Generating lease vs buy scenarios...')}>
+                    Comparative Scenarios
                   </Button>
                 </div>
-              </div>
-            </div>
-
-            <div className="glass-card rounded-2xl p-6 relative overflow-hidden group">
-              <h2 className="text-lg font-headline font-bold mb-4">Quick Actions</h2>
-              <div className="space-y-2">
-                <Button variant="ghost" className="w-full justify-between hover:bg-white/5 rounded-xl group" onClick={() => handleAction('Lead Assignment')}>
-                  <span className="text-sm">Assign Leads</span>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-                <Button variant="ghost" className="w-full justify-between hover:bg-white/5 rounded-xl group" onClick={() => handleAction('Bulk Follow-up')}>
-                  <span className="text-sm">Bulk Follow-up</span>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-                <Button variant="ghost" className="w-full justify-between hover:bg-white/5 rounded-xl group" onClick={() => handleAction('Manager Overriding')}>
-                  <span className="text-sm">Manager Override</span>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
               </div>
             </div>
           </div>

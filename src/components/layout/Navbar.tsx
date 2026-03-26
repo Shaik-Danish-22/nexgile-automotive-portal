@@ -2,14 +2,21 @@
 "use client";
 
 import React from 'react';
-import { useStore } from '@/hooks/use-store';
-import { Bell, Search, User, Sparkles } from 'lucide-react';
+import { useStore, type UserRole } from '@/hooks/use-store';
+import { Bell, Search, User, Sparkles, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator
+} from '@/components/ui/dropdown-menu';
 
 export function Navbar() {
-  const { activeDealsCount } = useStore();
+  const { activeDealsCount, role, setRole } = useStore();
 
   return (
     <nav className="sticky top-0 z-40 w-full h-16 border-b border-white/5 bg-[#0A0A0F]/50 backdrop-blur-xl flex items-center justify-between px-6 md:px-10">
@@ -24,7 +31,29 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-4">
-        <Button variant="outline" className="hidden lg:flex rounded-full border-primary/20 bg-primary/10 text-primary hover:bg-primary/20 gap-2 h-9 px-4 border">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="rounded-full border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 gap-2 h-9 px-4 border text-[10px] font-bold uppercase tracking-wider">
+              <ShieldCheck className="w-4 h-4" />
+              Role: {role}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="glass-card border-white/10 text-white w-56">
+            <DropdownMenuLabel>Switch Workspaces</DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-white/5" />
+            {(['Admin', 'Sales Manager', 'Service Manager'] as UserRole[]).map((r) => (
+              <DropdownMenuItem 
+                key={r} 
+                onClick={() => setRole(r)}
+                className="hover:bg-primary/20 cursor-pointer"
+              >
+                {r}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button variant="outline" className="hidden lg:flex rounded-full border-accent/20 bg-accent/5 text-accent hover:bg-accent/10 gap-2 h-9 px-4 border">
           <Sparkles className="w-4 h-4" />
           <span className="text-xs font-bold uppercase tracking-tight">Active Deals: {activeDealsCount}</span>
         </Button>
@@ -39,7 +68,7 @@ export function Navbar() {
         <div className="flex items-center gap-3 pl-2 ml-2 border-l border-white/10">
           <div className="text-right hidden sm:block">
             <p className="text-xs font-bold">Alexander Smith</p>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">General Manager</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{role}</p>
           </div>
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center border border-white/10 cursor-pointer hover:opacity-80 transition-opacity">
             <User className="w-5 h-5 text-white" />

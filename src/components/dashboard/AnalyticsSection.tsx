@@ -27,15 +27,15 @@ const rawData = {
     { name: 'Sun', revenue: 21000, target: 12000 },
   ],
   '1M': [
-    { name: 'W1', revenue: 45000, target: 40000 },
-    { name: 'W2', revenue: 52000, target: 40000 },
-    { name: 'W3', revenue: 48000, target: 45000 },
-    { name: 'W4', revenue: 61000, target: 45000 },
+    { name: 'Week 1', revenue: 45000, target: 40000 },
+    { name: 'Week 2', revenue: 52000, target: 40000 },
+    { name: 'Week 3', revenue: 48000, target: 45000 },
+    { name: 'Week 4', revenue: 61000, target: 45000 },
   ],
   '3M': [
-    { name: 'Jan', revenue: 145000, target: 140000 },
-    { name: 'Feb', revenue: 152000, target: 140000 },
-    { name: 'Mar', revenue: 148000, target: 145000 },
+    { name: 'Month 1', revenue: 145000, target: 140000 },
+    { name: 'Month 2', revenue: 152000, target: 140000 },
+    { name: 'Month 3', revenue: 148000, target: 145000 },
   ],
   '1Y': [
     { name: 'Q1', revenue: 450000, target: 400000 },
@@ -58,24 +58,24 @@ export function AnalyticsSection() {
   const chartData = useMemo(() => rawData[timeframe], [timeframe]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 glass-card rounded-2xl p-6">
+    <div className="grid grid-cols-1 gap-6">
+      <div className="glass-card rounded-2xl p-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h2 className="text-xl font-headline font-bold">Revenue Trends</h2>
-            <p className="text-sm text-muted-foreground">Monitoring sales throughput over {timeframe}</p>
+            <h2 className="text-xl font-headline font-bold">Performance Delta</h2>
+            <p className="text-sm text-muted-foreground tracking-tight">Revenue throughput: {timeframe} perspective</p>
           </div>
           <Tabs value={timeframe} onValueChange={(v) => setTimeframe(v as any)} className="w-full md:w-auto">
-            <TabsList className="bg-white/5 border border-white/10">
-              <TabsTrigger value="1W">1W</TabsTrigger>
-              <TabsTrigger value="1M">1M</TabsTrigger>
-              <TabsTrigger value="3M">3M</TabsTrigger>
-              <TabsTrigger value="1Y">1Y</TabsTrigger>
+            <TabsList className="bg-white/5 border border-white/10 rounded-xl">
+              <TabsTrigger value="1W" className="data-[state=active]:bg-primary rounded-lg">1W</TabsTrigger>
+              <TabsTrigger value="1M" className="data-[state=active]:bg-primary rounded-lg">1M</TabsTrigger>
+              <TabsTrigger value="3M" className="data-[state=active]:bg-primary rounded-lg">3M</TabsTrigger>
+              <TabsTrigger value="1Y" className="data-[state=active]:bg-primary rounded-lg">1Y</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
 
-        <div className="h-[300px] w-full">
+        <div className="h-[400px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
               <defs>
@@ -110,38 +110,6 @@ export function AnalyticsSection() {
               />
             </AreaChart>
           </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="glass-card rounded-2xl p-6">
-        <h2 className="text-xl font-headline font-bold mb-1">Inventory Velocity</h2>
-        <p className="text-sm text-muted-foreground mb-8">Current stock distribution</p>
-        
-        <div className="h-[250px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={inventoryData} layout="vertical">
-              <XAxis type="number" hide />
-              <YAxis dataKey="category" type="category" axisLine={false} tickLine={false} tick={{fill: '#fff', fontSize: 12}} width={60} />
-              <Tooltip cursor={{fill: '#ffffff05'}} contentStyle={{ backgroundColor: '#111', border: '1px solid #333', borderRadius: '8px' }} />
-              <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={24}>
-                {inventoryData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="space-y-4 mt-4">
-          {inventoryData.map((item) => (
-            <div key={item.category} className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full" style={{backgroundColor: item.color}} />
-                <span>{item.category}</span>
-              </div>
-              <span className="font-bold">{item.count} units</span>
-            </div>
-          ))}
         </div>
       </div>
     </div>
