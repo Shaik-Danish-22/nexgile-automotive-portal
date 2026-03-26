@@ -4,7 +4,8 @@ import React from 'react';
 import { KPISection } from '@/components/dashboard/KPISection';
 import { AnalyticsSection } from '@/components/dashboard/AnalyticsSection';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, Sparkles, BrainCircuit } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Plus, Sparkles, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
