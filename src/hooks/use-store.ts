@@ -12,8 +12,6 @@ export type Vehicle = {
   numericPrice: number;
   status: 'Available' | 'Incoming' | 'Reserved' | 'Sold';
   type: string;
-  image: string;
-  hint: string;
   rating: number;
   insights: string;
   desc: string;
@@ -24,7 +22,7 @@ export type Lead = {
   name: string;
   interest: string;
   source: string;
-  status: 'Hot' | 'Warm' | 'Cold' | 'Negotiating';
+  status: 'Hot' | 'Warm' | 'Cold' | 'Negotiating' | 'Converted';
   time: string;
 };
 
@@ -122,8 +120,6 @@ export const useStore = create<AppState>((set) => ({
       numericPrice: 42000,
       status: 'Available',
       type: 'Electric',
-      image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=800&h=600",
-      hint: 'Tesla',
       rating: 4.9,
       insights: "High Demand",
       desc: "Long range battery, premium audio, and full self-driving capability enabled."
@@ -135,8 +131,6 @@ export const useStore = create<AppState>((set) => ({
       numericPrice: 65000,
       status: 'Incoming',
       type: 'Luxury SUV',
-      image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=800&h=600",
-      hint: 'BMW',
       rating: 4.8,
       insights: "Margin Opportunity",
       desc: "xDrive40i with M Sport package and executive executive trim."
@@ -148,24 +142,9 @@ export const useStore = create<AppState>((set) => ({
       numericPrice: 112000,
       status: 'Reserved',
       type: 'Sports',
-      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800&h=600",
-      hint: 'Porsche',
       rating: 5.0,
       insights: "Exclusive Stock",
       desc: "Shark Blue GT3 configuration with carbon fiber interior and manual transmission."
-    },
-    {
-      id: 'v4',
-      name: 'Mercedes S-Class',
-      price: '$110,000',
-      numericPrice: 110000,
-      status: 'Available',
-      type: 'Luxury Sedan',
-      image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=800&h=600",
-      hint: 'Mercedes',
-      rating: 4.9,
-      insights: "Premium Client Target",
-      desc: "The pinnacle of automotive luxury with advanced air suspension and executive rear seating."
     }
   ],
   leads: [
@@ -177,20 +156,21 @@ export const useStore = create<AppState>((set) => ({
     { id: 'C2', name: 'Sarah Chen', email: 's.chen@example.com', phone: '555-0124', history: 'Service frequent', loyalty: 'Gold' },
   ],
   appointments: [
-    { id: 'A1', time: '10:00 AM', customer: 'David Smith', service: 'Oil Change', status: 'In Progress', vehicle: 'Tesla Model 3', diagnostic: "P0300 - Random Misfire Detected, Battery efficiency 94%, brake pad wear 20%." },
-    { id: 'A2', time: '12:30 PM', customer: 'Mary Jane', service: 'Engine Check', status: 'Pending', vehicle: 'BMW X5', diagnostic: "Check engine light illuminated. O2 sensor voltage low." },
+    { id: 'A1', time: '10:00 AM', customer: 'David Smith', service: 'Oil Change', status: 'In Progress', vehicle: 'Tesla Model 3', diagnostic: "Standard maintenance cycle check." },
+    { id: 'A2', time: '12:30 PM', customer: 'Mary Jane', service: 'Engine Check', status: 'Pending', vehicle: 'BMW X5', diagnostic: "Sensor calibration required." },
   ],
   parts: [
     { id: 'P1', name: 'Brake Pads', stock: 24, price: '$85.00', status: 'In Stock' },
     { id: 'P2', name: 'Oil Filters', stock: 12, price: '$15.00', status: 'Low Stock' },
-    { id: 'P3', name: 'Headlight Bulb', stock: 0, price: '$45.00', status: 'Out of Stock' },
   ],
-  deals: [],
+  deals: [
+    { id: 'D1', customerName: 'Mark Ronson', vehicleName: 'Porsche 911', value: 112000, date: '10/24/2024', status: 'Draft' }
+  ],
   activityLog: [
     { id: 'act1', type: 'lead', title: 'New Lead: James Thompson', description: 'Interested in Tesla Model 3', timestamp: '2m ago' },
     { id: 'act2', type: 'service', title: 'Service Check-in', description: 'David Smith arriving for Oil Change', timestamp: '1h ago' },
   ],
-  activeDealsCount: 0,
+  activeDealsCount: 1,
 
   setRole: (role) => set({ role }),
 
@@ -253,13 +233,13 @@ export const useStore = create<AppState>((set) => ({
     });
     return {
       deals: [...state.deals, newDeal],
-      activeDealsCount: state.activeDealsCount + 1
+      activeDealsCount: state.deals.length + 1
     };
   }),
 
   removeDeal: (id) => set((state) => ({
     deals: state.deals.filter(d => d.id !== id),
-    activeDealsCount: Math.max(0, state.activeDealsCount - 1)
+    activeDealsCount: Math.max(0, state.deals.length - 1)
   })),
 
   addCustomer: (customer) => set((state) => ({
