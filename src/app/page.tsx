@@ -1,51 +1,85 @@
+"use client";
+
 import Link from 'next/link';
-import { DataFlowVisual } from '@/components/three/DataFlowVisual';
+import { SignalConvergence } from '@/components/three/SignalConvergence';
+import { ScrollHoverText } from '@/components/ui/scroll-hover-text';
+import { ExpandingGallery } from '@/components/inventory/ExpandingGallery';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Sparkles, ChevronDown } from 'lucide-react';
+import { ArrowRight, Sparkles, ChevronDown, Play, LayoutDashboard, CarFront } from 'lucide-react';
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
-      <DataFlowVisual />
+    <main className="relative min-h-screen bg-[#0A0A0F]">
+      <SignalConvergence />
       
-      <div className="z-10 text-center max-w-5xl px-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-8 animate-float">
-          <Sparkles className="w-4 h-4 text-accent" />
-          <span className="text-xs font-medium text-accent">Next-Gen Dealer Management</span>
+      {/* Hero Section */}
+      <section className="relative h-screen flex flex-col items-center justify-center text-center px-6">
+        <div className="z-10 max-w-6xl">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-10 animate-in fade-in slide-in-from-top-4 duration-1000">
+            <Sparkles className="w-4 h-4 text-accent animate-pulse" />
+            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-accent">Intelligent Dealer Management</span>
+          </div>
+          
+          <ScrollHoverText 
+            text="THE FUTURE OF AUTOMOTIVE RETAIL OPERATIONS" 
+            className="font-headline text-5xl md:text-8xl font-black mb-10 tracking-tight leading-[0.9] text-white justify-center"
+          />
+          
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-12 leading-relaxed animate-in fade-in duration-1000 delay-500">
+            Transform your dealership with NexGile's AI-driven system. Immersive inventory, predictive analytics, and premium sales workflows converged into one living platform.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-700">
+            <Link href="/dashboard">
+              <Button size="lg" className="h-16 px-10 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_30px_rgba(99,102,241,0.5)] text-lg font-bold group">
+                Enter Platform
+                <LayoutDashboard className="ml-3 w-5 h-5 transition-transform group-hover:scale-110" />
+              </Button>
+            </Link>
+            <Button size="lg" variant="outline" className="h-16 px-10 rounded-full glass border-white/10 hover:bg-white/10 text-lg font-bold gap-3 group">
+              <Play className="w-4 h-4 fill-white" />
+              Watch Demo
+            </Button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-40 hover:opacity-100 transition-opacity cursor-pointer">
+          <span className="text-[10px] uppercase font-bold tracking-[0.4em]">Scroll to Explore</span>
+          <div className="w-[1px] h-12 bg-gradient-to-b from-white to-transparent" />
+        </div>
+      </section>
+
+      {/* Showroom Experience Section */}
+      <section className="relative py-32 px-6 md:px-12 max-w-7xl mx-auto">
+        <div className="mb-20">
+          <h2 className="text-4xl md:text-6xl font-headline font-bold mb-6 text-gradient">The Living Showroom</h2>
+          <p className="text-muted-foreground text-lg max-w-2xl">
+            A dynamic digital ecosystem that connects inventory, customers, and operations in real-time.
+          </p>
         </div>
         
-        <h1 className="font-headline text-6xl md:text-8xl font-bold mb-6 tracking-tight leading-[1.1] text-gradient">
-          The Future of Automotive <br className="hidden md:block" /> Retail Operations
-        </h1>
-        
-        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed font-body">
-          Transform your dealership with AI-driven insights, immersive inventory management, and high-performance sales workflows.
-        </p>
-        
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="/dashboard">
-            <Button size="lg" className="h-14 px-8 rounded-full bg-primary hover:bg-primary/90 shadow-xl neon-glow text-base font-semibold group">
-              View Dashboard
-              <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
-            </Button>
-          </Link>
+        <ExpandingGallery />
+      </section>
+
+      {/* Featured CTA */}
+      <section className="relative py-40 overflow-hidden">
+        <div className="absolute inset-0 bg-primary/5 -skew-y-3" />
+        <div className="max-w-4xl mx-auto text-center px-6 relative z-10">
+          <h3 className="text-3xl md:text-5xl font-headline font-bold mb-8">Ready to evolve your retail strategy?</h3>
           <Link href="/inventory">
-            <Button size="lg" variant="outline" className="h-14 px-8 rounded-full border-white/10 hover:bg-white/5 text-base font-semibold backdrop-blur-md">
-              Explore Inventory
+            <Button size="lg" variant="link" className="text-accent text-xl font-bold group">
+              Explore the Inventory Engine
+              <CarFront className="ml-3 w-6 h-6 transition-transform group-hover:translate-x-2" />
             </Button>
           </Link>
         </div>
-      </div>
+      </section>
 
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40 animate-bounce">
-        <span className="text-[10px] uppercase font-bold tracking-widest">Scroll to explore</span>
-        <ChevronDown className="w-4 h-4" />
-      </div>
-
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-        <div className="absolute top-[20%] left-[10%] w-64 h-64 bg-primary/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[10%] w-64 h-64 bg-accent/20 rounded-full blur-[120px]" />
-      </div>
+      <footer className="py-12 px-6 border-t border-white/5 text-center">
+        <p className="text-muted-foreground text-[10px] uppercase tracking-[0.3em]">
+          &copy; 2024 NexGile Systems. Immersive Dealer Intelligence.
+        </p>
+      </footer>
     </main>
   );
 }

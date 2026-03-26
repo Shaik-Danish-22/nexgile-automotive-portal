@@ -4,37 +4,37 @@
       "id": "tesla-m3",
       "description": "Tesla Model 3 in white",
       "imageUrl": "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=800&h=600",
-      "imageHint": "Tesla Model 3"
+      "imageHint": "Tesla Model"
     },
     {
       "id": "bmw-x5",
       "description": "BMW X5 SUV in black",
       "imageUrl": "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=800&h=600",
-      "imageHint": "BMW X5"
+      "imageHint": "BMW SUV"
     },
     {
       "id": "porsche-911",
       "description": "Porsche 911 GT3 in shark blue",
       "imageUrl": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800&h=600",
-      "imageHint": "Porsche 911"
+      "imageHint": "Porsche Car"
     },
     {
       "id": "mercedes-s",
       "description": "Mercedes S-Class luxury sedan",
       "imageUrl": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=800&h=600",
-      "imageHint": "Mercedes S-Class"
+      "imageHint": "Mercedes Sedan"
     },
     {
       "id": "audi-etron",
       "description": "Audi e-tron electric SUV",
       "imageUrl": "https://images.unsplash.com/photo-1606152421649-d2d711f29a0d?auto=format&fit=crop&q=80&w=800&h=600",
-      "imageHint": "Audi e-tron"
+      "imageHint": "Audi Electric"
     },
     {
       "id": "ford-f150",
       "description": "Ford F-150 Lightning pickup",
       "imageUrl": "https://images.unsplash.com/photo-1612810806695-30f7a8258391?auto=format&fit=crop&q=80&w=800&h=600",
-      "imageHint": "Ford F-150"
+      "imageHint": "Ford Truck"
     }
   ]
 }
