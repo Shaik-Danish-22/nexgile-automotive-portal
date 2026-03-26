@@ -1,12 +1,16 @@
+
 "use client";
 
 import React from 'react';
+import { useStore } from '@/hooks/use-store';
 import { Bell, Search, User, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 export function Navbar() {
+  const { activeDealsCount } = useStore();
+
   return (
     <nav className="sticky top-0 z-40 w-full h-16 border-b border-white/5 bg-[#0A0A0F]/50 backdrop-blur-xl flex items-center justify-between px-6 md:px-10">
       <div className="flex items-center gap-6 flex-1">
@@ -22,7 +26,7 @@ export function Navbar() {
       <div className="flex items-center gap-4">
         <Button variant="outline" className="hidden lg:flex rounded-full border-primary/20 bg-primary/10 text-primary hover:bg-primary/20 gap-2 h-9 px-4 border">
           <Sparkles className="w-4 h-4" />
-          <span className="text-xs font-bold uppercase tracking-tight">AI Copilot</span>
+          <span className="text-xs font-bold uppercase tracking-tight">Active Deals: {activeDealsCount}</span>
         </Button>
 
         <div className="relative">

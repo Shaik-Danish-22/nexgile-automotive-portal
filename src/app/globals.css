@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -23,7 +24,7 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
-    --radius: 1rem;
+    --radius: 1.25rem;
   }
 }
 
@@ -38,23 +39,19 @@
 }
 
 .glass {
-  @apply bg-white/[0.03] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
+  @apply bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
 }
 
 .glass-card {
-  @apply bg-white/[0.02] backdrop-blur-md border border-white/5 hover:border-white/20 transition-all duration-500 rounded-3xl;
+  @apply bg-white/[0.02] backdrop-blur-xl border border-white/5 hover:border-white/15 transition-all duration-500 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)];
 }
 
 .neon-glow {
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 25px rgba(99, 102, 241, 0.4);
 }
 
 .text-gradient {
   @apply bg-clip-text text-transparent bg-gradient-to-r from-[#6366F1] via-[#22D3EE] to-[#C026D3];
-}
-
-.mask-fade-bottom {
-  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
 }
 
 @keyframes slow-pan {
@@ -80,4 +77,16 @@
   content: "";
   @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
   animation: shimmer 2s infinite;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-[#0A0A0F];
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
 }

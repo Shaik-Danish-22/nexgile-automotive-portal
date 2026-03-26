@@ -1,11 +1,13 @@
+
 "use client";
 
 import Link from 'next/link';
 import { SignalConvergence } from '@/components/three/SignalConvergence';
 import { ScrollHoverText } from '@/components/ui/scroll-hover-text';
 import { ExpandingGallery } from '@/components/inventory/ExpandingGallery';
+import { ImmersiveShowroom } from '@/components/three/ImmersiveShowroom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Sparkles, ChevronDown, Play, LayoutDashboard, CarFront } from 'lucide-react';
+import { LayoutDashboard, CarFront, Sparkles, Play } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -42,14 +44,18 @@ export default function Home() {
             </Button>
           </div>
         </div>
-
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-40 hover:opacity-100 transition-opacity cursor-pointer">
-          <span className="text-[10px] uppercase font-bold tracking-[0.4em]">Scroll to Explore</span>
-          <div className="w-[1px] h-12 bg-gradient-to-b from-white to-transparent" />
-        </div>
       </section>
 
-      {/* Showroom Experience Section */}
+      {/* Immersive 3D Experience */}
+      <section className="px-6 md:px-12 max-w-7xl mx-auto py-20">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-6xl font-headline font-bold text-gradient mb-4">Digital Twin Simulation</h2>
+          <p className="text-muted-foreground text-lg">Experience every vehicle in hyper-realistic 3D showroom environments.</p>
+        </div>
+        <ImmersiveShowroom />
+      </section>
+
+      {/* Experience Gallery */}
       <section className="relative py-32 px-6 md:px-12 max-w-7xl mx-auto">
         <div className="mb-20">
           <h2 className="text-4xl md:text-6xl font-headline font-bold mb-6 text-gradient">The Living Showroom</h2>
@@ -57,11 +63,10 @@ export default function Home() {
             A dynamic digital ecosystem that connects inventory, customers, and operations in real-time.
           </p>
         </div>
-        
         <ExpandingGallery />
       </section>
 
-      {/* Featured CTA */}
+      {/* CTA */}
       <section className="relative py-40 overflow-hidden">
         <div className="absolute inset-0 bg-primary/5 -skew-y-3" />
         <div className="max-w-4xl mx-auto text-center px-6 relative z-10">
